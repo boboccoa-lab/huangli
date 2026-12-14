@@ -11,6 +11,8 @@
 <meta name="application-name" content="中国黄历">
 <link rel="apple-touch-icon" sizes="512x512" href="huangli-icon-3.png">
 <link rel="icon" type="image/png" sizes="512x512" href="huangli-icon-3.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-startup-image" href="huangli-icon-3.png">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f3ece0">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
@@ -9381,6 +9383,15 @@
       else render();
     }
   }, 20000);
+})();
+</script>
+<script>
+(function(){
+  if(location.protocol!=='https:') return;
+  if(!('serviceWorker' in navigator)) return;
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
 })();
 </script>
 </body>
