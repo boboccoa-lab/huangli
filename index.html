@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>中国黄历</title>
+<style id="boot-bg">html,body{background:#f3ece0;margin:0}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,10 +13,20 @@
 <link rel="apple-touch-icon" sizes="512x512" href="huangli-icon-3.png">
 <link rel="icon" type="image/png" sizes="512x512" href="huangli-icon-3.png">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-startup-image" href="huangli-icon-3.png">
+<link rel="apple-touch-startup-image" href="splash-1320x2868.jpg" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1284x2778.jpg" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2688.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1125x2436.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1080x2340.jpg" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-828x1792.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f3ece0">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap"></noscript>
 <style>
   :root{
     --paper:#f3ece0;
@@ -309,6 +320,12 @@
 </style>
 </head>
 <body class="big">
+<div id="splash" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#f3ece0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;transition:opacity .36s ease;-webkit-user-select:none;user-select:none">
+  <img src="huangli-icon-3.png" alt="" style="width:32vw;max-width:160px;min-width:96px;height:auto;border-radius:23%;box-shadow:0 8px 22px rgba(90,40,20,.20)">
+  <div style="margin-top:24px;font-size:31px;letter-spacing:7px;color:#8a2b1f;font-weight:700;font-family:'Noto Serif SC','Songti SC',serif">中国黄历</div>
+  <div style="margin-top:14px;font-size:17px;letter-spacing:4px;color:#a08a72">正在打开…</div>
+</div>
+
 <div class="wrap">
   <div class="head" id="head"></div>
   <div id="view"></div>
@@ -9392,6 +9409,22 @@
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
+})();
+</script>
+<script>
+(function(){
+  var s=document.getElementById('splash');
+  if(!s) return;
+  var done=false;
+  function hide(){
+    if(done) return; done=true;
+    s.style.opacity='0';
+    s.style.pointerEvents='none';
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },420);
+  }
+  if(document.readyState==='complete') setTimeout(hide,120);
+  else window.addEventListener('load',function(){ setTimeout(hide,120); });
+  setTimeout(hide,3000);
 })();
 </script>
 </body>
