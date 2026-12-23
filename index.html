@@ -8986,12 +8986,7 @@
       prevJieQi: prevName, nextJieQi: nextName,
       nextJieQiDate: nextSolar.toYmd(), daysToNext: diffDays(date, nextDate),
       nextFest: findNextFestival(date),
-      mainFestivals: (function(){
-        var all = [].concat(lunar.getFestivals() || [], solar.getFestivals() || [], lunar.getOtherFestivals() || []);
-        var out = [];
-        for (var i = 0; i < all.length; i++){ if (FEST_INTRO[all[i]]) out.push(all[i]); }
-        return out;
-      })(),
+      mainFestivals: festsOf(solar, lunar),
       todayJieQi: lunar.getJieQi() || "",
       bazi: [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()],
       shichen: list, nowIdx: nowIdx
@@ -9065,6 +9060,18 @@
     '光棍节':'11月11日，源于校园趣味文化，后成为网购狂欢的日子。'
   };
 
+  /* 统一取“主要节日”：过滤冷门条目，并做名称别名 */
+  var FEST_ALIAS = { '祭灶日':'小年' };
+  function festsOf(sol, lu){
+    var raw = [].concat(sol.getFestivals() || [], lu.getFestivals() || [], lu.getOtherFestivals() || []);
+    var out = [];
+    for (var i = 0; i < raw.length; i++){
+      var n = FEST_ALIAS[raw[i]] || raw[i];
+      if (FEST_INTRO[n] && out.indexOf(n) < 0) out.push(n);
+    }
+    return out;
+  }
+
   /* 从明天起往后找最近的节日 */
   var __nfCache = {};
   function findNextFestival(date){
@@ -9075,7 +9082,7 @@
     for (var i = 1; i <= 400; i++){
       d.setDate(d.getDate() + 1);
       var s = Solar.fromDate(d), l = s.getLunar();
-      var f = [].concat(s.getFestivals() || [], l.getFestivals() || [], l.getOtherFestivals() || []);
+      var f = festsOf(s, l);
       if (f.length){
         out = { name: f.join("、"), ymd: s.toYmd(), days: i };
         break;
@@ -9089,7 +9096,7 @@
   function dayInfo(y, m, d){
     var sol = Solar.fromYmd(y, m, d);
     var lu = sol.getLunar();
-    var fes = [].concat(sol.getFestivals() || [], lu.getFestivals() || []);
+    var fes = festsOf(sol, lu);
     var jq = lu.getJieQi() || "";
     var label;
     if (fes.length) label = fes[0];
@@ -9127,7 +9134,7 @@
     for (var d = 1; d <= days; d++){
       var sol = Solar.fromYmd(y, m + 1, d), lu = sol.getLunar();
       if (lu.getJieQi()) jqs.push(lu.getJieQi() + " " + d + "日");
-      var f = [].concat(sol.getFestivals() || [], lu.getFestivals() || []);
+      var f = festsOf(sol, lu);
       if (f.length) fes.push(f[0] + " " + d + "日");
     }
     return { jqs: jqs, fes: fes };
