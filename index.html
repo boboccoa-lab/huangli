@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>中国黄历</title>
-<style id="boot-bg">html,body{background:#f3ece0;margin:0}</style>
+<style id="boot-bg">html,body{background:#f3ece0;margin:0}
+  /* 节日 · 节气 卡：节日行占满，节气两列并排 */
+  .jq .directions{gap:10px}
+  .jq .dir{padding:12px 13px}
+  .jq .dir .k{white-space:nowrap;font-size:12.5px}
+  .jq .dir .v{font-size:19px}
+  .jq .dir .v small{font-size:12.5px;margin-top:3px}
+  .jq .directions>.dir:nth-child(1),
+  .jq .directions>.dir:nth-child(2){flex:1 1 100%}
+  .jq .directions>.dir:nth-child(1) .v{font-size:21px}
+  .jq .directions>.dir:nth-child(2) .v{font-size:23px;letter-spacing:.06em}
+  body.big .jq .dir .k{font-size:14px}
+  body.big .jq .dir .v{font-size:21px}
+  body.big .jq .directions>.dir:nth-child(1) .v{font-size:23px}
+  body.big .jq .directions>.dir:nth-child(2) .v{font-size:26px}
+  body.big .jq .dir .v small{font-size:14px}
+</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -8946,9 +8962,30 @@
       festivals: [].concat(lunar.getFestivals() || [], solar.getFestivals() || [], lunar.getOtherFestivals() || []),
       prevJieQi: prevName, nextJieQi: nextName,
       nextJieQiDate: nextSolar.toYmd(), daysToNext: diffDays(date, nextDate),
+      nextFest: findNextFestival(date),
       bazi: [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()],
       shichen: list, nowIdx: nowIdx
     };
+  }
+
+  /* 从明天起往后找最近的节日 */
+  var __nfCache = {};
+  function findNextFestival(date){
+    var k = date.getFullYear() + "-" + (date.getMonth()+1) + "-" + date.getDate();
+    if (__nfCache[k] !== undefined) return __nfCache[k];
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var out = null;
+    for (var i = 1; i <= 400; i++){
+      d.setDate(d.getDate() + 1);
+      var s = Solar.fromDate(d), l = s.getLunar();
+      var f = [].concat(s.getFestivals() || [], l.getFestivals() || [], l.getOtherFestivals() || []);
+      if (f.length){
+        out = { name: f.join("、"), ymd: s.toYmd(), days: i };
+        break;
+      }
+    }
+    __nfCache[k] = out;
+    return out;
   }
 
   /* ---------- 日历辅助 ---------- */
@@ -9064,6 +9101,15 @@
       +   '<span class="vtxt">值神' + M.tianShen + '</span>'
       + '</div></section>';
 
+    html += '<section class="sec">'
+      + '<div class="sec-hd"><h2>节日 · 节气</h2><i>FESTIVAL & SOLAR TERMS</i><span class="hr"></span></div>'
+      + '<div class="card jq"><div class="directions">'
+      + dir("今日节日", M.festivals.length ? M.festivals.join("、") : "无")
+      + (M.nextFest ? dir("下一个节日", M.nextFest.name, M.nextFest.ymd + " · " + M.nextFest.days + "天后") : dir("下一个节日", "—"))
+      + dir("当前节气", M.prevJieQi)
+      + dir("下一节气", M.nextJieQi, M.daysToNext + "天后 · " + M.nextJieQiDate)
+      + '</div></div></section>';
+
     html += '<section class="sec"><div class="card yiji">'
       + '<div class="col yi"><div class="yj-hd"><b>宜</b><span>YI</span></div>' + chips(M.yi) + '</div>'
       + '<div class="col ji"><div class="yj-hd"><b>忌</b><span>JI</span></div>' + chips(M.ji) + '</div>'
@@ -9133,14 +9179,6 @@
       + '<b>冲' + M.chongSX + '（' + M.chongGZ + '）</b>，属' + M.chongSX + '者今日逢冲，宜静守少争、避免远行与大额决策；'
       + '煞方在<b>' + M.sha + '</b>，动土、搬迁、久坐等重要事项宜避开该方位。'
       + '</div></section>';
-
-    html += '<section class="sec">'
-      + '<div class="sec-hd"><h2>节气 · 日月</h2><i>SOLAR TERMS</i><span class="hr"></span></div>'
-      + '<div class="card"><div class="directions">'
-      + dir("当前节气", M.prevJieQi) + dir("下一节气", M.nextJieQi)
-      + dir("倒计时", M.daysToNext + " 天", M.nextJieQiDate)
-      + (M.festivals.length ? dir("节日", M.festivals[0]) : dir("节日", "无"))
-      + '</div></div></section>';
 
     html += '<section class="sec">'
       + '<div class="sec-hd"><h2>释义</h2><i>GLOSSARY</i><span class="hr"></span></div>'
