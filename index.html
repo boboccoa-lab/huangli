@@ -20,6 +20,29 @@
   body.big .jq .directions>.dir:nth-child(1) .v{font-size:23px}
   body.big .jq .directions>.dir:nth-child(2) .v{font-size:26px}
   body.big .jq .dir .v small{font-size:14px}
+
+  /* 今日节日/节气的醒目标识 */
+  .daymark{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#b2321f;
+    color:#fff;border-radius:12px;padding:8px 16px;box-shadow:0 4px 12px rgba(150,40,20,.22)}
+  .daymark span{font-size:15px;letter-spacing:.2em;opacity:.9}
+  .daymark b{font-size:24px;letter-spacing:.06em}
+  body.big .daymark span{font-size:17px}
+  body.big .daymark b{font-size:28px}
+
+  /* 节日 · 节气 卡 */
+  .jq2{display:block}
+  .jq2 .jrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+  .jq2 .jrow:first-child{margin-top:0}
+  .jq2 .jrow.on{border-color:rgba(178,50,31,.45);background:#fdf4f0;box-shadow:inset 0 0 0 1px rgba(178,50,31,.12)}
+  .jq2 .k{display:block;font-size:13.5px;color:var(--ink3);letter-spacing:.12em}
+  .jq2 .v{font-size:24px;font-weight:800;letter-spacing:.05em;margin-top:3px;color:#2f2a22}
+  .jq2 .d{font-size:15px;line-height:1.9;color:var(--ink2);margin:7px 0 0}
+  .jq2 .tag{display:inline-block;background:#b2321f;color:#fff;font-size:13px;font-weight:700;
+    padding:2px 9px;border-radius:8px;margin-left:10px;vertical-align:3px;letter-spacing:.06em}
+  body.big .jq2 .k{font-size:16px}
+  body.big .jq2 .v{font-size:28px}
+  body.big .jq2 .d{font-size:17.5px;line-height:1.95}
+  body.big .jq2 .tag{font-size:15px}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8963,10 +8986,84 @@
       prevJieQi: prevName, nextJieQi: nextName,
       nextJieQiDate: nextSolar.toYmd(), daysToNext: diffDays(date, nextDate),
       nextFest: findNextFestival(date),
+      mainFestivals: (function(){
+        var all = [].concat(lunar.getFestivals() || [], solar.getFestivals() || [], lunar.getOtherFestivals() || []);
+        var out = [];
+        for (var i = 0; i < all.length; i++){ if (FEST_INTRO[all[i]]) out.push(all[i]); }
+        return out;
+      })(),
+      todayJieQi: lunar.getJieQi() || "",
       bazi: [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()],
       shichen: list, nowIdx: nowIdx
     };
   }
+
+  /* ---------- 节日与节气简介 ---------- */
+  var JQ_INTRO = {
+    '立春':'二十四节气之首。“立”是开始，春回大地、万物复苏。古时此日迎春、咬春，吃春饼萝卜，寓意一年顺遂。',
+    '雨水':'气温回升、降水渐多，雪少雨多。农谚“雨水有雨庄稼好”，此时开始备耕，民间有回娘家送节的习俗。',
+    '惊蛰':'春雷初鸣，惊醒蛰伏于地下冬眠的虫类，故名惊蛰。天气转暖，春耕自此忙碌起来。',
+    '春分':'太阳直射赤道，昼夜几乎等长、寒暑相当。民间有竖蛋、放风筝的趣味习俗。',
+    '清明':'天气清朗、草木繁茂，故称清明。既是节气又是节日，扫墓祭祖、踏青插柳，慎终追远。',
+    '谷雨':'雨生百谷，正是播种移苗的时节。“清明断雪，谷雨断霜”，寒潮基本结束。',
+    '立夏':'夏季开始，万物繁茂。古有称人、斗蛋、尝新的习俗，意在祈求一夏平安不瘦。',
+    '小满':'夏熟作物籽粒开始饱满，但尚未成熟，故称小满。农谚“小满不满，麦有一险”。',
+    '芒种':'有芒的麦子该收，有芒的稻子该种，是一年中最忙的“忙种”时节。',
+    '夏至':'太阳到达最北，北半球白昼最长，此后昼渐短。民谚“冬至饺子夏至面”。',
+    '小暑':'暑气渐盛尚未到极，天气炎热、雷雨增多。宜静心防暑，所谓“心静自然凉”。',
+    '大暑':'一年中最热的时段，湿热交蒸。农谚“大暑不暑，五谷不鼓”，热得透才长得好。',
+    '立秋':'秋季开始，暑热未消而凉意渐生。民间有“贴秋膘”“啃秋”之说。',
+    '处暑':'“处”是终止，暑气到此为止，天气转凉，秋意渐浓，早晚需添衣。',
+    '白露':'昼夜温差加大，清晨草木上凝结白色露水。俗语“白露秋分夜，一夜冷一夜”。',
+    '秋分':'昼夜再次平分，此后昼短夜长。此日也是中国农民丰收节。',
+    '寒露':'露水寒凉将凝为霜，气温更低，北方进入深秋，宜添衣防凉、注意足部保暖。',
+    '霜降':'秋季最后一个节气，初霜出现、天气渐冷。民间有“补冬不如补霜降”的说法。',
+    '立冬':'冬季开始，万物收藏。北方吃饺子，南方进补，讲究“立冬补冬，补嘴空”。',
+    '小雪':'开始降雪但雪量不大，天气寒冷。此时腌菜、晒鱼干、备冬衣，是过冬的准备期。',
+    '大雪':'降雪增多、地面积雪，阴气最盛。宜温补养藏，早睡晚起，护好头颈与双脚。',
+    '冬至':'北半球白昼最短，古称“亚岁”，有“冬至大如年”之说。北方吃饺子，南方吃汤圆。',
+    '小寒':'天气寒冷但未到极点，俗语“小寒大寒，冷成冰团”，进入一年中最冷的阶段。',
+    '大寒':'二十四节气之末，寒气至极。过了大寒便是新一轮立春，家家开始忙年、迎新岁。'
+  };
+  var FEST_INTRO = {
+    '元旦节':'公历新年第一天，“元”为始、“旦”为晨，取初始之日的意思。民国起以公历1月1日为元旦。',
+    '春节':'农历正月初一，源于上古岁首祭祀，是中华民族最隆重的节日，辞旧迎新、阖家团圆。',
+    '元宵节':'农历正月十五，一年中第一个月圆之夜。源于汉代燃灯礼佛，赏花灯、吃元宵、猜灯谜。',
+    '龙头节':'农历二月初二“龙抬头”，传说龙于此日苏醒抬头，象征春耕开始，有“剃龙头”的习俗。',
+    '上巳节':'农历三月初三，古人到水边洗濯祓禊、祛病祈福，后来与踏青游春合为一体。',
+    '寒食节':'清明前一二日，相传为纪念介子推，古时禁火吃冷食，后与清明相融。',
+    '清明节':'既是节气又是节日，由寒食、上巳演变而来，扫墓祭祖、踏青插柳，慎终追远。',
+    '端午节':'农历五月初五，相传为纪念投江的屈原。赛龙舟、吃粽子、挂艾草菖蒲以驱邪避疫。',
+    '七夕节':'农历七月初七，源于牛郎织女的传说。古时女子此夜乞巧，今称“中国情人节”。',
+    '中元节':'农历七月十五，俗称七月半。祭祖追思、放河灯，与清明、除夕、重阳同为祭祖大节。',
+    '中秋节':'农历八月十五，居秋之中、月最圆。源于上古秋夕祭月，赏月、吃月饼、家人团圆。',
+    '重阳节':'农历九月初九，两九相重故称重阳。登高、赏菊、敬老，今为我国的老年节。',
+    '寒衣节':'农历十月初一，为逝去的亲人送寒衣，与清明、中元并称三大祭祖节日。',
+    '下元节':'农历十月十五，道教称水官解厄之日，民间祭祀先人、祈求平安。',
+    '腊八节':'农历十二月初八，源于腊祭与佛成道日。喝腊八粥、泡腊八蒜，年味自此渐浓。',
+    '小年':'农历十二月廿三或廿四，祭灶送神、扫尘除旧，从这天起正式拉开过年的序幕。',
+    '除夕':'农历年的最后一天，贴春联、吃年夜饭、守岁，辞旧岁、迎新年。',
+    '情人节':'2月14日，源自西方纪念圣瓦伦丁，如今成为表达爱意的日子。',
+    '妇女节':'3月8日国际劳动妇女节，纪念妇女争取平等权利的历程。',
+    '植树节':'3月12日，因纪念孙中山先生而定，倡导植树造林、绿化家园。',
+    '消费者权益日':'3月15日国际消费者权益日，提醒大家懂维权、敢维权。',
+    '愚人节':'4月1日，源自西方，以善意的玩笑互相戏耍，玩笑不过分才有趣。',
+    '劳动节':'5月1日国际劳动节，纪念劳动者争取八小时工作制的斗争。',
+    '青年节':'5月4日，纪念1919年五四运动，弘扬爱国、进步的精神。',
+    '儿童节':'6月1日国际儿童节，旨在保障儿童权利、关爱儿童成长。',
+    '建党节':'7月1日建党纪念日，中国共产党于1921年成立。',
+    '建军节':'8月1日，纪念1927年南昌起义，为中国人民解放军建军纪念日。',
+    '教师节':'9月10日，1985年设立，倡导尊师重教的传统。',
+    '国庆节':'10月1日，1949年中华人民共和国成立，举国欢庆。',
+    '万圣节前夜':'10月31日，源自西方古老节日，如今多作化装游乐。',
+    '万圣节':'11月1日，西方传统节日，源于古代凯尔特人的新年。',
+    '平安夜':'12月24日，圣诞节前夜，西方家庭团聚、报佳音之夜。',
+    '圣诞节':'12月25日，纪念耶稣诞生，是西方最重要的节日之一。',
+    '母亲节':'5月第二个星期日，感念母恩，源自美国，今为世界多地所过。',
+    '父亲节':'6月第三个星期日，感恩父亲，源自美国。',
+    '感恩节':'11月第四个星期四，源于北美移民感谢丰收，家人团聚共食火鸡。',
+    '光棍节':'11月11日，源于校园趣味文化，后成为网购狂欢的日子。'
+  };
 
   /* 从明天起往后找最近的节日 */
   var __nfCache = {};
@@ -9094,6 +9191,7 @@
       + '</div>'
       + '<div class="lunar-big">' + M.monthCn + '</div>'
       + '<div class="lunar-sub">生肖' + M.zodiac + ' · 岁次' + M.yearGZ + (M.liuYao ? " · " + M.liuYao + "日" : "") + '</div>'
+      + ((M.mainFestivals.length || M.todayJieQi) ? '<div class="daymark"><span>今日</span><b>' + (M.mainFestivals.length ? M.mainFestivals.join("、") : M.todayJieQi) + '</b></div>' : '')
       + '<div class="verdict">'
       +   '<span class="badge ' + badClass + '">' + M.tianShenType + '日</span>'
       +   '<span class="badge good">' + M.xiuName + '宿 · ' + M.xiuLuck + '</span>'
@@ -9101,14 +9199,33 @@
       +   '<span class="vtxt">值神' + M.tianShen + '</span>'
       + '</div></section>';
 
+    var festList = M.mainFestivals;
+    var todayIsFest = festList.length > 0;
+    var todayIsJq = !!M.todayJieQi;
+    var dupJq = todayIsJq && M.todayJieQi === M.prevJieQi;
     html += '<section class="sec">'
       + '<div class="sec-hd"><h2>节日 · 节气</h2><i>FESTIVAL & SOLAR TERMS</i><span class="hr"></span></div>'
-      + '<div class="card jq"><div class="directions">'
-      + dir("今日节日", M.festivals.length ? M.festivals.join("、") : "无")
-      + (M.nextFest ? dir("下一个节日", M.nextFest.name, M.nextFest.ymd + " · " + M.nextFest.days + "天后") : dir("下一个节日", "—"))
-      + dir("当前节气", M.prevJieQi)
-      + dir("下一节气", M.nextJieQi, M.daysToNext + "天后 · " + M.nextJieQiDate)
-      + '</div></div></section>';
+      + '<div class="card jq2">'
+      + '<div class="jrow' + (todayIsFest ? " on" : "") + '"><span class="k">今日节日</span>'
+      + (todayIsFest
+          ? '<div class="v">' + festList.join("、") + '<span class="tag">今日</span></div>'
+            + festList.map(function(f){ return FEST_INTRO[f] ? '<p class="d">' + FEST_INTRO[f] + '</p>' : ''; }).join("")
+          : (todayIsJq
+              ? '<div class="v">' + M.todayJieQi + '<span class="tag">今日</span></div><p class="d">' + (JQ_INTRO[M.todayJieQi] || "") + '</p>'
+              : '<div class="v">无</div>'))
+      + '</div>'
+      + (M.nextFest
+          ? '<div class="jrow"><span class="k">下一个节日</span><div class="v">' + M.nextFest.name + '</div>'
+            + '<p class="d">' + M.nextFest.ymd + ' · ' + M.nextFest.days + ' 天后'
+            + (FEST_INTRO[M.nextFest.name] ? '<br>' + FEST_INTRO[M.nextFest.name] : '') + '</p></div>'
+          : '')
+      + '<div class="jrow' + (dupJq ? " on" : "") + '"><span class="k">当前节气</span>'
+      + '<div class="v">' + M.prevJieQi + (dupJq ? '<span class="tag">今日</span>' : '') + '</div>'
+      + (dupJq ? '' : '<p class="d">' + (JQ_INTRO[M.prevJieQi] || '') + '</p>') + '</div>'
+      + '<div class="jrow"><span class="k">下一节气</span><div class="v">' + M.nextJieQi + '</div>'
+      + '<p class="d">' + M.daysToNext + ' 天后 · ' + M.nextJieQiDate
+      + (JQ_INTRO[M.nextJieQi] ? '<br>' + JQ_INTRO[M.nextJieQi] : '') + '</p></div>'
+      + '</div></section>';
 
     html += '<section class="sec"><div class="card yiji">'
       + '<div class="col yi"><div class="yj-hd"><b>宜</b><span>YI</span></div>' + chips(M.yi) + '</div>'
